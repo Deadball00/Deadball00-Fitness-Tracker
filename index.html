@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FitTrack">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>FitTrack</title>
+<style>
+:root{--bg:#0b1220;--panel:#151f30;--panel2:#1b2940;--text:#f4f7fb;--muted:#9aa9bd;--line:#29384e;--accent:#8be0b1;--blue:#8ab9ff;--orange:#ffc078}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 calc(82px + env(safe-area-inset-bottom))}
+header{padding:22px 20px 14px;display:flex;justify-content:space-between;align-items:center}h1{font-size:25px;margin:0;letter-spacing:-.7px}h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0 0 8px}.sub{color:var(--muted);font-size:13px;margin-top:4px}.date{font-size:12px;color:var(--muted)}
+main{padding:0 16px;max-width:680px;margin:auto}.page{display:none}.page.active{display:block}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0}.hero{background:linear-gradient(135deg,#1d3b39,#17283c);border:1px solid #31534c}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.metric{background:var(--panel2);border-radius:14px;padding:13px}.metric strong{display:block;font-size:23px;margin-top:5px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.bar{height:8px;background:#29384e;border-radius:20px;overflow:hidden;margin-top:9px}.bar span{display:block;height:100%;background:var(--accent);border-radius:20px;width:0}.macrobar{display:flex;height:9px;border-radius:20px;overflow:hidden;background:#29384e;margin:10px 0}.macrobar span:nth-child(1){background:#8ab9ff}.macrobar span:nth-child(2){background:#ffc078}.macrobar span:nth-child(3){background:#c2a0ff}
+button{border:0;border-radius:12px;background:var(--accent);color:#102017;font-weight:700;padding:12px 15px;font-size:14px;cursor:pointer}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--blue);padding:7px}.actions{display:flex;gap:8px;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}.field label{font-size:12px;color:var(--muted)}input,select{width:100%;background:#0e1828;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:15px}form .actions{margin-top:14px}.entry{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.pill{font-size:11px;color:var(--accent);background:#19362f;padding:5px 8px;border-radius:20px}.nav{position:fixed;bottom:0;left:0;right:0;background:#101a2a;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}.nav button{background:transparent;color:var(--muted);padding:6px 8px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:58px}.nav button.active{color:var(--accent)}.nav b{font-size:19px;font-weight:500}.empty{color:var(--muted);font-size:13px;padding:12px 0}.notice{font-size:12px;color:var(--muted);line-height:1.5}.danger{color:#ff9e9e}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+</head>
+<body>
+<header><div><h1>FitTrack</h1><div class="sub">Your fitness & nutrition companion</div></div><div class="date" id="today"></div></header>
+<main>
+<section id="dashboard" class="page active">
+ <div class="card hero"><div class="row"><div><div class="small">TODAY'S CALORIES</div><div style="font-size:34px;font-weight:800;margin:5px 0"><span id="calUsed">0</span><span class="muted" style="font-size:17px"> / <span id="calGoal">2,000</span></span></div><div class="small"><span id="calLeft">2,000</span> kcal remaining</div></div><span class="pill">Daily target</span></div><div class="bar"><span id="calBar"></span></div></div>
+ <div class="grid"><div class="metric"><span class="small">PROTEIN</span><strong><span id="pUsed">0</span>g</strong><div class="small">Target <span id="pGoal">150</span>g</div></div><div class="metric"><span class="small">CARBS</span><strong><span id="cUsed">0</span>g</strong><div class="small">Target <span id="cGoal">200</span>g</div></div><div class="metric"><span class="small">FAT</span><strong><span id="fUsed">0</span>g</strong><div class="small">Target <span id="fGoal">65</span>g</div></div><div class="metric"><span class="small">WEIGHT</span><strong><span id="latestWeight">—</span></strong><div class="small">Latest entry (kg)</div></div></div>
+ <div class="card"><div class="row"><h2>Today's nutrition</h2><button class="ghost" onclick="showPage('nutrition')">View log →</button></div><div class="macrobar"><span id="macroP"></span><span id="macroC"></span><span id="macroF"></span></div><div class="row small"><span>Protein</span><span>Carbs</span><span>Fat</span></div><div id="recentFood" class="empty">No food logged today. Add your first meal.</div><button onclick="showPage('nutrition')">＋ Log food</button></div>
+ <div class="card"><div class="row"><h2>Today's activity</h2><button class="ghost" onclick="showPage('workouts')">View →</button></div><div id="recentWorkout" class="empty">No workout logged today.</div><button class="secondary" onclick="showPage('workouts')">＋ Log workout</button></div>
+</section>
+<section id="nutrition" class="page">
+ <h2>Nutrition tracker</h2><div class="card"><form id="foodForm"><div class="field"><label>Food / meal</label><input id="foodName" required placeholder="e.g. Chicken, rice and vegetables"></div><div class="two"><div class="field"><label>Calories (kcal)</label><input id="foodCal" type="number" min="0" required placeholder="450"></div><div class="field"><label>Protein (g)</label><input id="foodProtein" type="number" min="0" step=".1" value="0"></div><div class="field"><label>Carbs (g)</label><input id="foodCarbs" type="number" min="0" step=".1" value="0"></div><div class="field"><label>Fat (g)</label><input id="foodFat" type="number" min="0" step=".1" value="0"></div></div><div class="field"><label>Meal</label><select id="foodMeal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></div><button type="submit">Add food</button></form></div>
+ <div class="card"><div class="row"><h2>Food diary</h2><span class="small" id="foodCount">0 entries</span></div><div id="foodList" class="empty">Your food entries will appear here.</div></div>
+</section>
+<section id="workouts" class="page">
+ <h2>Workout log</h2><div class="card"><form id="workoutForm"><div class="field"><label>Workout / activity</label><input id="workoutName" required placeholder="e.g. Upper body strength"></div><div class="two"><div class="field"><label>Duration (minutes)</label><input id="workoutDuration" type="number" min="1" required placeholder="45"></div><div class="field"><label>Activity type</label><select id="workoutType"><option>Strength</option><option>Cardio</option><option>Mobility</option><option>Sport</option><option>Other</option></select></div></div><div class="field"><label>Notes (optional)</label><input id="workoutNotes" placeholder="Exercises, sets, reps, how it felt"></div><button type="submit">Save workout</button></form></div><div class="card"><h2>Activity history</h2><div id="workoutList" class="empty">No workouts logged yet.</div></div>
+</section>
+<section id="progress" class="page">
+ <h2>Progress</h2><div class="card"><h3>Record body weight</h3><form id="weightForm"><div class="two"><div class="field"><label>Weight (kg)</label><input id="weightValue" type="number" min="1" step=".1" required placeholder="75.0"></div><div class="field"><label>Date</label><input id="weightDate" type="date" required></div></div><button type="submit">Save weight</button></form></div><div class="card"><div class="row"><h2>Weight history</h2><span class="small">kg</span></div><div id="weightList" class="empty">Add a weigh-in to start tracking.</div></div><div class="card"><h2>Weekly overview</h2><div id="weeklyStats" class="notice">Your logged activity and nutrition will build your weekly overview.</div></div>
+</section>
+<section id="settings" class="page">
+ <h2>Goals & settings</h2><div class="card"><form id="goalForm"><div class="field"><label>Daily calorie target (kcal)</label><input id="goalCal" type="number" min="500" required></div><div class="two"><div class="field"><label>Protein target (g)</label><input id="goalProtein" type="number" min="0" required></div><div class="field"><label>Carbs target (g)</label><input id="goalCarbs" type="number" min="0" required></div><div class="field"><label>Fat target (g)</label><input id="goalFat" type="number" min="0" required></div></div><button type="submit">Save goals</button></form></div><div class="card"><h2>Your data</h2><p class="notice">Your entries are stored locally in this browser on this iPhone. They are not uploaded to an account or shared. Use Export to keep a backup.</p><div class="actions"><button class="secondary" onclick="exportData()">Export backup</button><button class="secondary" onclick="document.getElementById('importFile').click()">Import backup</button><input id="importFile" type="file" accept="application/json" hidden></div><p class="notice danger">Clearing Safari website data may delete your locally stored entries. Export a backup regularly.</p></div>
+</section>
+</main>
+<nav class="nav"><button class="active" data-page="dashboard" onclick="showPage('dashboard',this)"><b>⌂</b>Home</button><button data-page="nutrition" onclick="showPage('nutrition',this)"><b>◒</b>Food</button><button data-page="workouts" onclick="showPage('workouts',this)"><b>↗</b>Workout</button><button data-page="progress" onclick="showPage('progress',this)"><b>▥</b>Progress</button><button data-page="settings" onclick="showPage('settings',this)"><b>⚙</b>Goals</button></nav>
+<script>
+const KEY='fittrack-v1';
+const today=()=>new Date().toLocaleDateString('en-CA');
+let data=JSON.parse(localStorage.getItem(KEY)||'null')||{goals:{cal:2000,protein:150,carbs:200,fat:65},foods:[],workouts:[],weights:[]};
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function showPage(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(btn)btn.classList.add('active');}
+function sum(arr,k){return arr.reduce((a,x)=>a+(Number(x[k])||0),0)}
+function render(){
+ const foods=data.foods.filter(x=>x.date===today()), cal=sum(foods,'cal'),p=sum(foods,'protein'),c=sum(foods,'carbs'),f=sum(foods,'fat'),g=data.goals;
+ const set=(id,v)=>document.getElementById(id).textContent=v;
+ set('today',new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}));set('calUsed',Math.round(cal));set('calGoal',g.cal.toLocaleString());set('calLeft',Math.max(0,Math.round(g.cal-cal)).toLocaleString());set('pUsed',Math.round(p));set('cUsed',Math.round(c));set('fUsed',Math.round(f));set('pGoal',g.protein);set('cGoal',g.carbs);set('fGoal',g.fat);
+ document.getElementById('calBar').style.width=Math.min(100,cal/g.cal*100)+'%';
+ ['P','C','F'].forEach((z,i)=>document.getElementById('macro'+z).style.width=Math.min(100,[p/g.protein,c/g.carbs,f/g.fat][i]*100)+'%');
+ set('latestWeight',data.weights.length?data.weights[data.weights.length-1].weight:'—');
+ document.getElementById('recentFood').innerHTML=foods.length?foods.slice(-3).reverse().map(x=>`<div class="entry"><span>${esc(x.name)} <span class="small">· ${x.meal}</span></span><b>${x.cal} kcal</b></div>`).join(''):'No food logged today. Add your first meal.';
+ document.getElementById('foodList').innerHTML=data.foods.length?[...data.foods].reverse().map((x,i)=>`<div class="entry"><div><b>${esc(x.name)}</b><div class="small">${x.date} · ${x.meal} · P ${x.protein}g / C ${x.carbs}g / F ${x.fat}g</div></div><div style="text-align:right"><b>${x.cal} kcal</b><br><button class="ghost danger" onclick="del('foods',${data.foods.length-1-i})">Delete</button></div></div>`).join(''):'Your food entries will appear here.';
+ set('foodCount',data.foods.length+' entries');
+ const todaysW=data.workouts.filter(x=>x.date===today());
+ document.getElementById('recentWorkout').innerHTML=todaysW.length?todaysW.map(x=>`<div class="entry"><span>${esc(x.name)} <span class="small">· ${x.duration} min</span></span><span class="pill">${x.type}</span></div>`).join(''):'No workout logged today.';
+ document.getElementById('workoutList').innerHTML=data.workouts.length?[...data.workouts].reverse().map((x,i)=>`<div class="entry"><div><b>${esc(x.name)}</b><div class="small">${x.date} · ${x.type} · ${x.duration} min ${x.notes?'· '+esc(x.notes):''}</div></div><button class="ghost danger" onclick="del('workouts',${data.workouts.length-1-i})">Delete</button></div>`).join(''):'No workouts logged yet.';
+ document.getElementById('weightList').innerHTML=data.weights.length?[...data.weights].reverse().map((x,i)=>`<div class="entry"><span>${x.date}</span><b>${x.weight} kg <button class="ghost danger" onclick="del('weights',${data.weights.length-1-i})">×</button></b></div>`).join(''):'Add a weigh-in to start tracking.';
+ const week=new Date();week.setDate(week.getDate()-6);const start=week.toLocaleDateString('en-CA');const wf=data.weights.filter(x=>x.date>=start),ww=data.workouts.filter(x=>x.date>=start),ff=data.foods.filter(x=>x.date>=start);
+ document.getElementById('weeklyStats').innerHTML=`Last 7 days: <b>${ww.length}</b> workouts (${sum(ww,'duration')} minutes), <b>${ff.length}</b> food entries and <b>${wf.length}</b> weigh-ins.`;
+ ['cal','protein','carbs','fat'].forEach(k=>document.getElementById('goal'+k[0].toUpperCase()+k.slice(1)).value=g[k]);
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function del(kind,i){if(confirm('Delete this entry?')){data[kind].splice(i,1);save()}}
+document.getElementById('foodForm').onsubmit=e=>{e.preventDefault();data.foods.push({name:foodName.value,cal:+foodCal.value,protein:+foodProtein.value,carbs:+foodCarbs.value,fat:+foodFat.value,meal:foodMeal.value,date:today()});e.target.reset();foodProtein.value=foodCarbs.value=foodFat.value=0;save()};
+document.getElementById('workoutForm').onsubmit=e=>{e.preventDefault();data.workouts.push({name:workoutName.value,duration:+workoutDuration.value,type:workoutType.value,notes:workoutNotes.value,date:today()});e.target.reset();save()};
+document.getElementById('weightDate').value=today();
+document.getElementById('weightForm').onsubmit=e=>{e.preventDefault();data.weights.push({weight:+weightValue.value,date:weightDate.value});data.weights.sort((a,b)=>a.date.localeCompare(b.date));e.target.reset();weightDate.value=today();save()};
+document.getElementById('goalForm').onsubmit=e=>{e.preventDefault();data.goals={cal:+goalCal.value,protein:+goalProtein.value,carbs:+goalCarbs.value,fat:+goalFat.value};save();alert('Goals saved')};
+function exportData(){const a=document.createElement('a'),blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='fittrack-backup.json';a.click();URL.revokeObjectURL(a.href)}
+document.getElementById('importFile').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(d.goals&&Array.isArray(d.foods)&&Array.isArray(d.workouts)&&Array.isArray(d.weights)){data=d;save();alert('Backup imported')}else alert('That file is not a FitTrack backup')}catch{alert('Could not read backup')}e.target.value=''};
+render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+</script>
+</body></html>
