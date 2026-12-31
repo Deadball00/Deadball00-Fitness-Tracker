@@ -57,12 +57,12 @@ button{border:0;border-radius:12px;background:var(--accent);color:#102017;font-w
 </section>
 <section id="settings" class="page">
  <h2>Goals &amp; settings</h2>
- <div class="card"><h2>Personal details</h2><form id="profileForm">
-  <div class="two"><div class="field"><label>Age</label><input id="profileAge" type="number" min="1" max="120" placeholder="e.g. 35"></div>
+ <div class="card"><h2>Personal details</h2><form id="profileForm" novalidate>
+  <div class="two"><div class="field"><label>Age</label><input id="profileAge" type="number" inputmode="numeric" placeholder="e.g. 35"></div>
   <div class="field"><label>Gender</label><select id="profileGender"><option value="">Select…</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div></div>
   <div class="field"><label>Height units</label><select id="heightUnit"><option value="metric">Metric (cm)</option><option value="imperial">Imperial (ft / in)</option></select></div>
-  <div id="heightMetric"><div class="field"><label>Height (cm)</label><input id="heightCm" type="number" min="50" max="300" step=".1" placeholder="e.g. 178"></div></div>
-  <div id="heightImperial" style="display:none"><div class="two"><div class="field"><label>Feet</label><input id="heightFt" type="number" min="1" max="9" step="1" placeholder="5"></div><div class="field"><label>Inches</label><input id="heightIn" type="number" min="0" max="11.9" step=".1" placeholder="10"></div></div></div>
+  <div id="heightMetric"><div class="field"><label>Height (cm)</label><input id="heightCm" type="number" inputmode="decimal" step="any" placeholder="e.g. 178"></div></div>
+  <div id="heightImperial" style="display:none"><div class="two"><div class="field"><label>Feet</label><input id="heightFt" type="number" inputmode="numeric" step="any" placeholder="5"></div><div class="field"><label>Inches</label><input id="heightIn" type="number" inputmode="decimal" step="any" placeholder="10"></div></div></div>
   <div class="field"><label>Preferred weight unit</label><select id="profileWeightUnit"><option value="kg">Kilograms (kg)</option><option value="lb">Pounds (lb)</option></select></div>
   <p class="notice">Your height, together with your latest logged weight, is used to calculate your BMI automatically in the Progress section.</p>
   <button type="submit">Save personal details</button></form></div>
@@ -121,15 +121,17 @@ function render(){
  document.getElementById('measureList').innerHTML=data.measurements.length?[...data.measurements].reverse().map((x,i)=>`<div class="entry"><div><b>${x.date}</b><div class="small">${Object.keys(mLabels).filter(k=>x[k]).map(k=>mLabels[k]+' '+(x.unit==='in'?(x[k]/CM_PER_IN).toFixed(1)+' in':(+x[k]).toFixed(1)+' cm')).join(' · ')}</div></div><button class="ghost danger" onclick="del('measurements',${data.measurements.length-1-i})">Delete</button></div>`).join(''):'No measurements logged yet.';
  const week=new Date();week.setDate(week.getDate()-6);const start=week.toLocaleDateString('en-CA');const wf=data.weights.filter(x=>x.date>=start),ww=data.workouts.filter(x=>x.date>=start),ff=data.foods.filter(x=>x.date>=start),wa=data.water.filter(x=>x.date>=start);
  document.getElementById('weeklyStats').innerHTML=`Last 7 days: <b>${ww.length}</b> workouts (${sum(ww,'duration')} minutes${sum(ww,'sets')?', '+sum(ww,'sets')+' sets':''}), <b>${ff.length}</b> food entries, <b>${(sum(wa,'ml')/1000).toFixed(1)} L</b> of water and <b>${wf.length}</b> weigh-ins.`;
- document.getElementById('goalCal').value=g.cal;document.getElementById('goalWater').value=g.water;
- ['protein','carbs','fat'].forEach(k=>document.getElementById('goal'+k[0].toUpperCase()+k.slice(1)).value=g[k]);
- document.getElementById('profileAge').value=data.profile.age||'';document.getElementById('profileGender').value=data.profile.gender||'';
- document.getElementById('heightUnit').value=data.profile.heightUnit;document.getElementById('profileWeightUnit').value=data.profile.weightUnit;
- document.getElementById('weightUnit').value=data.profile.weightUnit;
+ const setVal=(id,v)=>{const el=document.getElementById(id);if(document.activeElement!==el)el.value=v};
+ setVal('goalCal',g.cal);setVal('goalWater',g.water);
+ ['protein','carbs','fat'].forEach(k=>setVal('goal'+k[0].toUpperCase()+k.slice(1),g[k]));
+ setVal('profileAge',data.profile.age||'');setVal('profileGender',data.profile.gender||'');
+ setVal('heightUnit',data.profile.heightUnit);setVal('profileWeightUnit',data.profile.weightUnit);
+ setVal('weightUnit',data.profile.weightUnit);
  toggleHeight();
  if(data.profile.heightCm){
-  document.getElementById('heightCm').value=Math.round(data.profile.heightCm*10)/10;
-  const totalIn=data.profile.heightCm/CM_PER_IN;document.getElementById('heightFt').value=Math.floor(totalIn/12);document.getElementById('heightIn').value=Math.round((totalIn%12)*10)/10;
+  setVal('heightCm',Math.round(data.profile.heightCm*10)/10);
+  let totalIn=Math.round(data.profile.heightCm/CM_PER_IN*10)/10;let ft=Math.floor(totalIn/12);let inch=Math.round((totalIn-ft*12)*10)/10;if(inch>=12){ft+=1;inch=0}
+  setVal('heightFt',ft);setVal('heightIn',inch);
  }
 }
 function del(kind,i){if(confirm('Delete this entry?')){data[kind].splice(i,1);save()}}
@@ -143,7 +145,7 @@ document.getElementById('measureDate').value=today();
 document.getElementById('measureForm').onsubmit=e=>{e.preventDefault();const conv=v=>v===''?null:(measureUnit.value==='in'?Math.round(+v*CM_PER_IN*10)/10:+v);const entry={date:measureDate.value,unit:measureUnit.value,waist:conv(mWaist.value),chest:conv(mChest.value),hips:conv(mHips.value),arms:conv(mArms.value),thighs:conv(mThighs.value),neck:conv(mNeck.value)};if(!['waist','chest','hips','arms','thighs','neck'].some(k=>entry[k])){alert('Enter at least one measurement');return}data.measurements.push(entry);data.measurements.sort((a,b)=>a.date.localeCompare(b.date));e.target.reset();measureDate.value=today();save()};
 function toggleHeight(){const imp=document.getElementById('heightUnit').value==='imperial';document.getElementById('heightMetric').style.display=imp?'none':'block';document.getElementById('heightImperial').style.display=imp?'block':'none'}
 document.getElementById('heightUnit').onchange=toggleHeight;
-document.getElementById('profileForm').onsubmit=e=>{e.preventDefault();data.profile.age=profileAge.value;data.profile.gender=profileGender.value;data.profile.heightUnit=heightUnit.value;data.profile.weightUnit=profileWeightUnit.value;if(heightUnit.value==='imperial'){const inches=(+heightFt.value||0)*12+(+heightIn.value||0);data.profile.heightCm=inches?Math.round(inches*CM_PER_IN*10)/10:null}else{data.profile.heightCm=heightCm.value?+heightCm.value:null}save();alert('Personal details saved')};
+document.getElementById('profileForm').onsubmit=e=>{e.preventDefault();let cm=null;if(heightUnit.value==='imperial'){const inches=(+heightFt.value||0)*12+(+heightIn.value||0);cm=inches?Math.round(inches*CM_PER_IN*10)/10:null}else{cm=heightCm.value?+heightCm.value:null}if(cm!==null&&(!(cm>50)||cm>300)){alert('Please check the height you entered');return}data.profile.age=profileAge.value;data.profile.gender=profileGender.value;data.profile.heightUnit=heightUnit.value;data.profile.weightUnit=profileWeightUnit.value;data.profile.heightCm=cm;save();alert('Personal details saved')};
 document.getElementById('goalForm').onsubmit=e=>{e.preventDefault();data.goals.cal=+goalCal.value;data.goals.water=+goalWater.value;save();alert('Targets saved')};
 document.getElementById('macroForm').onsubmit=e=>{e.preventDefault();data.goals.protein=+goalProtein.value;data.goals.carbs=+goalCarbs.value;data.goals.fat=+goalFat.value;save();alert('Macros saved')};
 function exportData(){const a=document.createElement('a'),blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='fittrack-backup.json';a.click();URL.revokeObjectURL(a.href)}
