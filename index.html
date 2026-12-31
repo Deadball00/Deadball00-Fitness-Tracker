@@ -80,6 +80,7 @@ data.goals=Object.assign({cal:2000,protein:150,carbs:200,fat:65,water:2000},data
 data.foods=data.foods||[];data.workouts=data.workouts||[];data.weights=data.weights||[];
 data.water=data.water||[];data.measurements=data.measurements||[];
 data.profile=Object.assign({age:'',gender:'',heightCm:null,heightUnit:'metric',weightUnit:'kg'},data.profile||{});
+if(data.profile.heightCm&&data.profile.heightCm<50)data.profile.heightCm=null;
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
 function showPage(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(btn)btn.classList.add('active');window.scrollTo(0,0)}
 function sum(arr,k){return arr.reduce((a,x)=>a+(Number(x[k])||0),0)}
